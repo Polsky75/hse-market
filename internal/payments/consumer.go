@@ -14,6 +14,10 @@ import (
 	"github.com/Polsky75/vyshmarket/internal/model"
 )
 
+type PaymentProcessor interface {
+	ProcessPayment(ctx context.Context, messageID string, event model.PaymentRequested) (bool, error)
+}
+
 func (s *PostgresStore) ProcessPayment(
 	ctx context.Context,
 	messageID string,
@@ -120,25 +124,34 @@ func (s *PostgresStore) ProcessPayment(
 	return true, nil
 }
 
+func HandlePayment(ctx context.Context, processor PaymentProcessor, data []byte) (bool, error) {
+	var event model.PaymentRequested
+	if err := json.Unmarshal(data, &event); err != nil {
+		return false, fmt.Errorf("разобрать заказ на оплату: %w", err)
+	}
+
+	messageID := fmt.Sprintf("payment:%d", event.OrderID)
+	if _, err := processor.ProcessPayment(ctx, messageID, event); err != nil {
+		return true, err
+	}
+	return true, nil
+}
+
 func ConsumePayments(
 	ctx context.Context,
-	store *PostgresStore,
+	processor PaymentProcessor,
 	consumer jetstream.Consumer,
 	logger *slog.Logger,
 ) {
 	_, err := consumer.Consume(func(message jetstream.Msg) {
-		var event model.PaymentRequested
-		if err := json.Unmarshal(message.Data(), &event); err != nil {
-			logger.Error("разобрать заказ на оплату", "ошибка", err)
-			_ = message.Term()
-			return
-		}
-
-		messageID := fmt.Sprintf("payment:%d", event.OrderID)
-
-		if _, err := store.ProcessPayment(ctx, messageID, event); err != nil {
-			logger.Error("обработать оплату", "ошибка", err, "order_id", event.OrderID)
-			_ = message.NakWithDelay(2 * time.Second)
+		parsed, err := HandlePayment(ctx, processor, message.Data())
+		if err != nil {
+			logger.Error("обработать оплату", "ошибка", err)
+			if parsed {
+				_ = message.NakWithDelay(2 * time.Second)
+			} else {
+				_ = message.Term()
+			}
 			return
 		}
 

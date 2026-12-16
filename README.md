@@ -86,6 +86,30 @@ curl -H "X-User-ID: ivanov" http://localhost:8080/api/orders/1
 - **Рестарт**: заказы, счета, `inbox` и `outbox` хранятся в PostgreSQL. После
   перезапуска сервисы продолжают с того же места.
 
+## Тесты
+
+Юнит-тесты не требуют внешних сервисов:
+
+```sh
+go test ./...
+```
+
+Интеграционные тесты включаются переменными `TEST_ORDERS_DATABASE_URL`,
+`TEST_PAYMENTS_DATABASE_URL` и `TEST_NATS_URL`. Без них они пропускаются.
+Чтобы поднять базы и NATS с нужными портами:
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --wait postgres nats
+make test-integration
+```
+
+`docker-compose.test.yml` публикует PostgreSQL на `55432`. После проверки
+контейнеры можно остановить:
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.test.yml down
+```
+
 ## Документация
 
 - [Архитектура](docs/architecture.md)

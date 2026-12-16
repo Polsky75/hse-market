@@ -179,3 +179,46 @@ func (failingStore) List(ctx context.Context, userID string) ([]model.Order, err
 func (failingStore) Get(ctx context.Context, id int64, userID string) (model.Order, error) {
 	return model.Order{}, errors.New("boom")
 }
+
+func TestListStoreError(t *testing.T) {
+	server := httptest.NewServer(orders.NewServer(&failingStore{}).Handler())
+	t.Cleanup(server.Close)
+
+	response := do(t, server, http.MethodGet, "/orders", "u1", "")
+	if response.StatusCode != http.StatusInternalServerError {
+		t.Errorf("статус = %d, ожидался 500", response.StatusCode)
+	}
+}
+
+func TestGetStoreError(t *testing.T) {
+	server := httptest.NewServer(orders.NewServer(&failingStore{}).Handler())
+	t.Cleanup(server.Close)
+
+	response := do(t, server, http.MethodGet, "/orders/1", "u1", "")
+	if response.StatusCode != http.StatusInternalServerError {
+		t.Errorf("статус = %d, ожидался 500", response.StatusCode)
+	}
+}
+
+func TestListWithOrders(t *testing.T) {
+	server, _ := newServer(t)
+
+	do(t, server, http.MethodPost, "/orders", "u1", `{"amount":10}`)
+	do(t, server, http.MethodPost, "/orders", "u1", `{"amount":20}`)
+
+	response := do(t, server, http.MethodGet, "/orders", "u1", "")
+	var payload struct {
+		Orders []model.Order `json:"orders"`
+	}
+	if err := json.NewDecoder(response.Body).Decode(&payload); err != nil {
+		t.Fatalf("разобрать ответ: %v", err)
+	}
+	if len(payload.Orders) != 2 {
+		t.Fatalf("заказов = %d, ожидалось 2", len(payload.Orders))
+	}
+	for _, order := range payload.Orders {
+		if order.UserID != "u1" || order.Status != model.OrderNew {
+			t.Errorf("заказ = %+v", order)
+		}
+	}
+}

@@ -1,6 +1,7 @@
 package config_test
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/Polsky75/vyshmarket/internal/config"
@@ -82,5 +83,17 @@ func TestNATSURL(t *testing.T) {
 		if !wantOK && err == nil {
 			t.Errorf("NATSURL(%q) прошёл, ожидалась ошибка", value)
 		}
+	}
+}
+
+func TestCheck(t *testing.T) {
+	if err := config.Check(nil, nil); err != nil {
+		t.Fatalf("Check(nil, nil) = %v", err)
+	}
+
+	first := errors.New("первая")
+	second := errors.New("вторая")
+	if err := config.Check(first, second); !errors.Is(err, first) {
+		t.Fatalf("Check вернул %v, ожидалась первая ошибка", err)
 	}
 }

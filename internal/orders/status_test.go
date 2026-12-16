@@ -2,8 +2,11 @@ package orders_test
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/Polsky75/vyshmarket/internal/database"
 	"github.com/Polsky75/vyshmarket/internal/model"
@@ -54,5 +57,35 @@ func TestSetOrderStatusIsIdempotent(t *testing.T) {
 	}
 	if got.Status != model.OrderFinished {
 		t.Fatalf("статус = %q, ожидался FINISHED", got.Status)
+	}
+}
+
+func TestListOrders(t *testing.T) {
+	store := testStore(t)
+	ctx := context.Background()
+	user := fmt.Sprintf("test-list-%d", time.Now().UnixNano())
+
+	first, err := store.Create(ctx, user, 100, "первый")
+	if err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	second, err := store.Create(ctx, user, 200, "второй")
+	if err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+
+	list, err := store.List(ctx, user)
+	if err != nil {
+		t.Fatalf("List: %v", err)
+	}
+	if len(list) != 2 {
+		t.Fatalf("заказов = %d, ожидалось 2", len(list))
+	}
+	if list[0].ID != first.ID || list[1].ID != second.ID {
+		t.Errorf("порядок = [%d %d], ожидался [%d %d]", list[0].ID, list[1].ID, first.ID, second.ID)
+	}
+
+	if _, err := store.Get(ctx, first.ID, user+".other"); !errors.Is(err, orders.ErrNotFound) {
+		t.Fatalf("Get чужого: %v, ожидалась ErrNotFound", err)
 	}
 }

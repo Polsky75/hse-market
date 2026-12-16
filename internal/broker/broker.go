@@ -57,17 +57,21 @@ func (c *Client) EnsureConsumer(ctx context.Context, durable, subject string) (j
 	})
 }
 
+type Publisher interface {
+	Publish(ctx context.Context, subject string, payload []byte, opts ...jetstream.PublishOpt) (*jetstream.PubAck, error)
+}
+
 type OutboxStore interface {
 	PendingOutbox(ctx context.Context, limit int) ([]model.OutboxMessage, error)
 	MarkPublished(ctx context.Context, id int64) error
 }
 
-func Relay(ctx context.Context, store OutboxStore, js jetstream.JetStream, prefix string, logger *slog.Logger) {
+func Relay(ctx context.Context, store OutboxStore, publisher Publisher, prefix string, logger *slog.Logger) {
 	ticker := time.NewTicker(500 * time.Millisecond)
 	defer ticker.Stop()
 
 	for {
-		relayBatch(ctx, store, js, prefix, logger)
+		relayBatch(ctx, store, publisher, prefix, logger)
 
 		select {
 		case <-ctx.Done():
@@ -77,7 +81,7 @@ func Relay(ctx context.Context, store OutboxStore, js jetstream.JetStream, prefi
 	}
 }
 
-func relayBatch(ctx context.Context, store OutboxStore, js jetstream.JetStream, prefix string, logger *slog.Logger) {
+func relayBatch(ctx context.Context, store OutboxStore, publisher Publisher, prefix string, logger *slog.Logger) {
 	for {
 		messages, err := store.PendingOutbox(ctx, 100)
 		if err != nil {
@@ -89,7 +93,7 @@ func relayBatch(ctx context.Context, store OutboxStore, js jetstream.JetStream, 
 		}
 
 		for _, message := range messages {
-			if _, err := js.Publish(
+			if _, err := publisher.Publish(
 				ctx,
 				message.Topic,
 				message.Payload,

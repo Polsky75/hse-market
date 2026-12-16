@@ -2,6 +2,7 @@ package payments_test
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -134,5 +135,41 @@ func TestTopUp(t *testing.T) {
 	badJSON := do(t, server, http.MethodPost, "/accounts/topup", "u1", `not json`)
 	if badJSON.StatusCode != http.StatusBadRequest {
 		t.Errorf("битый JSON: статус = %d, ожидался 400", badJSON.StatusCode)
+	}
+}
+
+type failingStore struct{}
+
+func (failingStore) CreateAccount(ctx context.Context, userID string) (model.Account, error) {
+	return model.Account{}, errors.New("boom")
+}
+
+func (failingStore) GetAccount(ctx context.Context, userID string) (model.Account, error) {
+	return model.Account{}, errors.New("boom")
+}
+
+func (failingStore) TopUp(ctx context.Context, userID string, amount int64) (model.Account, error) {
+	return model.Account{}, errors.New("boom")
+}
+
+func TestServerStoreErrors(t *testing.T) {
+	server := httptest.NewServer(payments.NewServer(failingStore{}).Handler())
+	t.Cleanup(server.Close)
+
+	cases := []struct {
+		method string
+		path   string
+		body   string
+	}{
+		{http.MethodPost, "/accounts", ""},
+		{http.MethodGet, "/accounts", ""},
+		{http.MethodPost, "/accounts/topup", `{"amount":10}`},
+	}
+
+	for _, test := range cases {
+		response := do(t, server, test.method, test.path, "u1", test.body)
+		if response.StatusCode != http.StatusInternalServerError {
+			t.Errorf("%s %s: статус = %d, ожидался 500", test.method, test.path, response.StatusCode)
+		}
 	}
 }

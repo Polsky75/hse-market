@@ -117,3 +117,15 @@ func TestBackendDown(t *testing.T) {
 		t.Errorf("статус = %d, тело = %+v", response.StatusCode, payload)
 	}
 }
+
+func TestInvalidURL(t *testing.T) {
+	cases := [][2]string{
+		{"://bad", "http://127.0.0.1:2"},
+		{"http://127.0.0.1:1", "://bad"},
+	}
+	for _, urls := range cases {
+		if _, err := gateway.NewHandler(urls[0], urls[1]); err == nil {
+			t.Errorf("NewHandler(%q, %q) прошёл, ожидалась ошибка", urls[0], urls[1])
+		}
+	}
+}

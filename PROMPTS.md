@@ -33,3 +33,11 @@
 > Отформатируй таблицы в документации и прочих .md-файлах. Сейчас они съехали, и столбцы не совпадают по ширине
 
 **Сделано:** таблицы в `README.md`, `PROJECT.md`, `docs/api.md` и `docs/architecture.md` выровнены по ширине столбцов; содержимое ячеек не менялось.
+
+---
+
+## 2026-12-16 — Мёртвый код и тесты
+
+> Проверь задание на мёртвый код. Покрой его тестами
+
+**Сделано:** мёртвого кода не найдено (`deadcode` и `staticcheck` чисты). Добавлены юнит-тесты на `internal/broker`, `internal/config`, `internal/gateway`, `internal/httpx`, обработчики и consumer'ы `orders` и `payments`, а также интеграционные тесты на `outbox`, хранилища и NATS (по `TEST_*_DATABASE_URL`, `TEST_NATS_URL`). Для тестируемости `broker.Relay` принимает интерфейс `Publisher`, а consumer'ы — интерфейсы `StatusSetter` и `PaymentProcessor`. Добавлены `docker-compose.test.yml`, цель `make test-integration` и раздел «Тесты» в README. Покрытие внутренних пакетов: 55,3% без интеграции и 87,9% с ней.
