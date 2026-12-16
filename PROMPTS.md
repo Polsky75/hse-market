@@ -48,4 +48,12 @@
 
 > Реализуй postman. Добавь инструкции по его использованию
 
-**Сделано:** добавлена коллекция `postman/vyshmarket.postman_collection.json` (20 запросов, 33 проверки: счета, заказы, ошибки, неуспешная оплата, healthz) и инструкция `docs/postman.md`; README и PROJECT обновлены, устаревший `docs/next-steps.md` удалён. Коллекция проверена через Newman на поднятом стеке.
+**Сделано:** добавлена коллекция `postman/vyshmarket.postman_collection.json` (20 запросов, 33–34 проверки: счета, заказы, ошибки, неуспешная оплата, healthz) и инструкция `docs/postman.md`; README и PROJECT обновлены, устаревший `docs/next-steps.md` удалён. Коллекция проверена через Newman на поднятом стеке.
+
+---
+
+## 2026-12-16 — Проверка соответствия заданию
+
+> Проверь работу на полное соответствие заданию в файле @/Users/polsky/Downloads/КПО-ДЗ-4-ВышМаркет.pdf
+
+**Сделано:** проверка по пунктам PDF: функциональность, разграничение сервисов, Gateway, NATS JetStream, Transactional Outbox в orders, Inbox+Outbox в payments, exactly-once списание, идемпотентность, CAS для баланса, Docker Compose, Postman и README. Замечание: JetStream по умолчанию писал во временный каталог `/tmp/nats`; добавлен том `nats-data` и `-sd /data`. Проверено, что недоставленное сообщение переживает пересоздание контейнера NATS и оплата доходит. Обновлены README, `docs/architecture.md`, PROJECT.md.
