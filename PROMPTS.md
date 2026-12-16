@@ -25,3 +25,11 @@
 > Допиши код по данной ранее инструкции с учётом моих изменений без предлагаемого дублирования
 
 **Сделано:** асинхронная оплата: пакет `internal/broker` (NATS JetStream, поток `MARKET`, консьюмеры, relay), пакет `internal/outbox` без дублирования SQL, `internal/payments/consumer.go` (inbox, атомарное списание, результат), `internal/orders/consumer.go` (статус), `SetOrderStatus`, подключение в `cmd/orders` и `cmd/payments`, `config.NATSURL`, healthcheck NATS и `depends_on` в `docker-compose.yml`, интеграционные тесты (по `TEST_*_DATABASE_URL`), обновлены README, PROJECT.md, `docs/architecture.md`, `docs/api.md`, ADR и `docs/next-steps.md`.
+
+---
+
+## 2026-12-16 — Таблицы в документации
+
+> Отформатируй таблицы в документации и прочих .md-файлах. Сейчас они съехали, и столбцы не совпадают по ширине
+
+**Сделано:** таблицы в `README.md`, `PROJECT.md`, `docs/api.md` и `docs/architecture.md` выровнены по ширине столбцов; содержимое ячеек не менялось.

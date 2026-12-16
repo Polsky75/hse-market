@@ -87,12 +87,12 @@ curl -H "X-User-ID: ivanov" http://localhost:8080/api/orders/1
 
 ## Ошибки
 
-| Код | Когда | Тело |
-|---|---|---|
+| Код | Когда                                        | Тело              |
+| --- | -------------------------------------------- | ----------------- |
 | 400 | нет `X-User-ID`, некорректный JSON или сумма | `{"error":"..."}` |
-| 404 | заказ или счёт не найден | `{"error":"..."}` |
-| 409 | счёт уже создан | `{"error":"..."}` |
-| 502 | сервис за шлюзом недоступен | `{"error":"..."}` |
+| 404 | заказ или счёт не найден                     | `{"error":"..."}` |
+| 409 | счёт уже создан                              | `{"error":"..."}` |
+| 502 | сервис за шлюзом недоступен                  | `{"error":"..."}` |
 
 ## Внутренние API сервисов
 
@@ -103,10 +103,10 @@ curl -H "X-User-ID: ivanov" http://localhost:8080/api/orders/1
 
 Поток JetStream `MARKET` с темами:
 
-| Событие | Тема | Payload |
-|---|---|---|
-| Заказ создан | `orders.payment.requested` | `{"order_id":1,"user_id":"ivanov","amount":300}` |
-| Итог оплаты | `payments.payment.result` | `{"order_id":1,"user_id":"ivanov","amount":300,"success":true,"reason":""}` |
+| Событие      | Тема                       | Payload                                                                     |
+| ------------ | -------------------------- | --------------------------------------------------------------------------- |
+| Заказ создан | `orders.payment.requested` | `{"order_id":1,"user_id":"ivanov","amount":300}`                            |
+| Итог оплаты  | `payments.payment.result`  | `{"order_id":1,"user_id":"ivanov","amount":300,"success":true,"reason":""}` |
 
 Типы описаны в `internal/model`: `PaymentRequested` и `PaymentResult`.
 
