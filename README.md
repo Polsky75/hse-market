@@ -123,4 +123,5 @@ docker compose -f docker-compose.yml -f docker-compose.test.yml down
 - [Архитектура](docs/architecture.md)
 - [API](docs/api.md)
 - [Postman](docs/postman.md)
+- [Использование ИИ](docs/ai-usage.md)
 - [Решение об архитектуре](docs/decisions/001-architecture.md)

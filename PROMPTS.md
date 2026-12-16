@@ -57,3 +57,11 @@
 > Проверь работу на полное соответствие заданию в файле @/Users/polsky/Downloads/КПО-ДЗ-4-ВышМаркет.pdf
 
 **Сделано:** проверка по пунктам PDF: функциональность, разграничение сервисов, Gateway, NATS JetStream, Transactional Outbox в orders, Inbox+Outbox в payments, exactly-once списание, идемпотентность, CAS для баланса, Docker Compose, Postman и README. Замечание: JetStream по умолчанию писал во временный каталог `/tmp/nats`; добавлен том `nats-data` и `-sd /data`. Проверено, что недоставленное сообщение переживает пересоздание контейнера NATS и оплата доходит. Обновлены README, `docs/architecture.md`, PROJECT.md.
+
+---
+
+## 2026-12-16 — ai-usage.md
+
+> Добавь в документацию пустой файл ai-usage.md, в readme - ссылку на него
+
+**Сделано:** создан пустой `docs/ai-usage.md`; в README в разделе «Документация» добавлена ссылка [Использование ИИ](docs/ai-usage.md).
