@@ -41,3 +41,11 @@
 > Проверь задание на мёртвый код. Покрой его тестами
 
 **Сделано:** мёртвого кода не найдено (`deadcode` и `staticcheck` чисты). Добавлены юнит-тесты на `internal/broker`, `internal/config`, `internal/gateway`, `internal/httpx`, обработчики и consumer'ы `orders` и `payments`, а также интеграционные тесты на `outbox`, хранилища и NATS (по `TEST_*_DATABASE_URL`, `TEST_NATS_URL`). Для тестируемости `broker.Relay` принимает интерфейс `Publisher`, а consumer'ы — интерфейсы `StatusSetter` и `PaymentProcessor`. Добавлены `docker-compose.test.yml`, цель `make test-integration` и раздел «Тесты» в README. Покрытие внутренних пакетов: 55,3% без интеграции и 87,9% с ней.
+
+---
+
+## 2026-12-16 — Postman
+
+> Реализуй postman. Добавь инструкции по его использованию
+
+**Сделано:** добавлена коллекция `postman/vyshmarket.postman_collection.json` (20 запросов, 33 проверки: счета, заказы, ошибки, неуспешная оплата, healthz) и инструкция `docs/postman.md`; README и PROJECT обновлены, устаревший `docs/next-steps.md` удалён. Коллекция проверена через Newman на поднятом стеке.

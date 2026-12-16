@@ -110,9 +110,14 @@ make test-integration
 docker compose -f docker-compose.yml -f docker-compose.test.yml down
 ```
 
+## Postman
+
+Коллекция `postman/vyshmarket.postman_collection.json` покрывает счета, заказы,
+ошибки и неуспешную оплату. Инструкция — в [docs/postman.md](docs/postman.md).
+
 ## Документация
 
 - [Архитектура](docs/architecture.md)
 - [API](docs/api.md)
-- [Что осталось сделать](docs/next-steps.md)
+- [Postman](docs/postman.md)
 - [Решение об архитектуре](docs/decisions/001-architecture.md)
