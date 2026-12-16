@@ -43,3 +43,9 @@ type PaymentResult struct {
 	Success bool   `json:"success"`
 	Reason  string `json:"reason,omitempty"`
 }
+
+type OutboxMessage struct {
+	ID      int64
+	Topic   string
+	Payload []byte
+}

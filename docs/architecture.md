@@ -41,7 +41,9 @@
 6. `orders` читает результат оплаты и обновляет статус заказа:
    `FINISHED` при успехе, `CANCELLED` при неуспехе.
 
-Шаги 2–6 пока не реализованы — это ваша часть.
+Реализация: `internal/broker` (соединение, поток, консьюмеры и relay),
+`internal/outbox` (общий доступ к таблице `outbox`), `internal/payments/consumer.go`
+(inbox, списание, результат) и `internal/orders/consumer.go` (статус).
 
 ## Почему так
 

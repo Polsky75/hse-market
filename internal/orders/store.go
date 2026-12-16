@@ -126,3 +126,15 @@ func (s *PostgresStore) Get(ctx context.Context, id int64, userID string) (model
 	}
 	return order, nil
 }
+
+func (s *PostgresStore) SetOrderStatus(ctx context.Context, id int64, status model.OrderStatus) error {
+	_, err := s.db.ExecContext(
+		ctx,
+		`UPDATE orders SET status = $1 WHERE id = $2 AND status = 'NEW'`,
+		status, id,
+	)
+	if err != nil {
+		return fmt.Errorf("обновить статус: %w", err)
+	}
+	return nil
+}

@@ -99,7 +99,9 @@ curl -H "X-User-ID: ivanov" http://localhost:8080/api/orders/1
 Сервисы слушают `/orders`, `/accounts`, `/healthz` без префикса `/api`; шлюз
 срезает `/api` при проксировании. Наружу порты сервисов не публикуются.
 
-## События (план)
+## События
+
+Поток JetStream `MARKET` с темами:
 
 | Событие | Тема | Payload |
 |---|---|---|
@@ -107,4 +109,8 @@ curl -H "X-User-ID: ivanov" http://localhost:8080/api/orders/1
 | Итог оплаты | `payments.payment.result` | `{"order_id":1,"user_id":"ivanov","amount":300,"success":true,"reason":""}` |
 
 Типы описаны в `internal/model`: `PaymentRequested` и `PaymentResult`.
-Публикация и обработка событий — часть для самостоятельной работы.
+
+Консьюмеры durable: `payments` подписан на `orders.payment.requested`,
+`orders` — на `payments.payment.result`. Доставка at-least-once: сообщение
+подтверждается после обработки, а дубликаты отсекает `inbox`. Ключ
+дедупликации для `payments` — `payment:<order_id>`.

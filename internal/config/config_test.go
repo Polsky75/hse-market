@@ -64,3 +64,23 @@ func TestDatabaseURL(t *testing.T) {
 		}
 	}
 }
+
+func TestNATSURL(t *testing.T) {
+	cases := map[string]bool{
+		"nats://nats:4222":      true,
+		"nats://127.0.0.1:4222": true,
+		"tls://nats:4222":       true,
+		"http://nats:4222":      false,
+		"nats://":               false,
+		"nats":                  false,
+	}
+	for value, wantOK := range cases {
+		err := config.NATSURL("nats-url", value)
+		if wantOK && err != nil {
+			t.Errorf("NATSURL(%q) = %v, ожидался успех", value, err)
+		}
+		if !wantOK && err == nil {
+			t.Errorf("NATSURL(%q) прошёл, ожидалась ошибка", value)
+		}
+	}
+}

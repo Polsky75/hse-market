@@ -46,6 +46,22 @@ func URL(name, value string) error {
 	return nil
 }
 
+func NATSURL(name, value string) error {
+	parsed, err := url.Parse(value)
+	if err != nil {
+		return fmt.Errorf("%s %q: %v", name, value, err)
+	}
+	switch parsed.Scheme {
+	case "nats", "tls", "ws", "wss":
+	default:
+		return fmt.Errorf("%s %q: нужна схема nats, tls, ws или wss", name, value)
+	}
+	if parsed.Host == "" {
+		return fmt.Errorf("%s %q: не указан хост", name, value)
+	}
+	return nil
+}
+
 func DatabaseURL(name, value string) error {
 	parsed, err := url.Parse(value)
 	if err != nil {

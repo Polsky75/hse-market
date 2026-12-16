@@ -20,6 +20,11 @@ services:
     ports:
       - "4222:4222"
       - "8222:8222"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8222/healthz"]
+      interval: 5s
+      timeout: 2s
+      retries: 20
 
   orders:
     build:
@@ -32,8 +37,12 @@ services:
       - ":8081"
       - "-database-url"
       - "postgres://postgres:postgres@postgres:5432/orders?sslmode=disable"
+      - "-nats-url"
+      - "nats://nats:4222"
     depends_on:
       postgres:
+        condition: service_healthy
+      nats:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/healthz"]
@@ -52,8 +61,12 @@ services:
       - ":8082"
       - "-database-url"
       - "postgres://postgres:postgres@postgres:5432/payments?sslmode=disable"
+      - "-nats-url"
+      - "nats://nats:4222"
     depends_on:
       postgres:
+        condition: service_healthy
+      nats:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8082/healthz"]
